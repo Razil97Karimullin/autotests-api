@@ -1,16 +1,22 @@
-# This is a sample Python script.
+from fastapi import FastAPI
+from starlette.staticfiles import StaticFiles
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+from apps.courses.api import courses_app_router
+from apps.exercises.api import exercises_app_router
+from apps.files.api import files_app_router
+from apps.users.api import users_app_router
+from utils.clients.database.engine import create_database
+
+app = FastAPI(title="QA Automation engineer course API")
+
+app.mount("/static", StaticFiles(directory="storage"), name="static")
+
+app.include_router(users_app_router, prefix="/api/v1")
+app.include_router(files_app_router, prefix="/api/v1")
+app.include_router(courses_app_router, prefix="/api/v1")
+app.include_router(exercises_app_router, prefix="/api/v1")
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+@app.on_event("startup")
+async def startup_event():
+    await create_database()
